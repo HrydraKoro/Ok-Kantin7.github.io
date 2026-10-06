@@ -1,0 +1,7 @@
+{
+  "name": "web-sekolah",
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.117.2"
+  }
+}
