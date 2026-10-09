@@ -53,7 +53,7 @@ if ($stmt) {
 // Kategori + hitungan produk aktif (untuk pil filter etalase)
 $kats = [];
 $totalSemua = 0;
-$qk = $conn->query("SELECT c.categoryid, c.nama_kategori, COUNT(p.productid) AS jml FROM categories c LEFT JOIN products p ON p.categoryid = c.categoryid AND p.status = 'aktif' GROUP BY c.categoryid ORDER BY c.nama_kategori");
+$qk = $conn->query("SELECT c.categoryid, c.nama_kategori, COUNT(p.productid) AS jml FROM categories c LEFT JOIN products p ON p.categoryid = c.categoryid AND p.status = 'aktif' GROUP BY c.categoryid ORDER BY jml DESC, c.nama_kategori");
 if ($qk) {
     while ($r = $qk->fetch_assoc()) { $kats[] = $r; $totalSemua += (int)$r['jml']; }
 }
@@ -90,6 +90,7 @@ if ($navUid !== null) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beranda Marketplace - Maroon & Kuning</title>
+    <link rel="stylesheet" href="lux.css?v=2">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         /* CSS Reset & Variable Setup */
@@ -350,31 +351,31 @@ if ($navUid !== null) {
             box-shadow: 0 0 0 2px #ffd700;
         }
 
-        /* Etalase ala contoh */
+        /* Etalase: palet kunci kuning-merah-hitam-putih */
         .etalase-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-        .etalase-head h2 { font-size: 26px; font-weight: 800; color: #111827; margin: 0; }
-        .etalase-head p { color: #6b7280; font-size: 14px; margin: 4px 0 0; }
+        .etalase-head h2 { font-size: 26px; font-weight: 800; color: #000; margin: 0; }
+        .etalase-head p { color: rgba(0,0,0,.6); font-size: 14px; margin: 4px 0 0; }
         .pil-wrap { display: flex; gap: 10px; flex-wrap: wrap; }
-        .pil { display: inline-block; padding: 9px 18px; border-radius: 999px; background: #fff; border: 1px solid #e5e7eb; color: #374151; font-size: 13px; font-weight: 600; text-decoration: none; transition: all .15s; }
-        .pil:hover { border-color: #2563eb; color: #2563eb; }
-        .pil.aktif { background: #2563eb; border-color: #2563eb; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.35); }
+        .pil { display: inline-block; padding: 9px 18px; border-radius: 999px; background: #fff; border: 1px solid rgba(0,0,0,.15); color: #000; font-size: 13px; font-weight: 600; text-decoration: none; transition: all .15s; }
+        .pil:hover { border-color: #800020; color: #800020; }
+        .pil.aktif { background: #800020; border-color: #800020; color: #ffd700; box-shadow: 0 4px 12px rgba(128,0,32,.35); }
         .etalase-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
         @media (max-width: 700px) { .etalase-grid { grid-template-columns: 1fr; } }
-        .et-card { background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.06); border: 1px solid #f1f5f9; text-decoration: none; color: inherit; display: block; transition: transform .15s, box-shadow .15s; }
-        .et-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.10); }
+        .et-card { background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid rgba(0,0,0,.08); text-decoration: none; color: inherit; display: block; transition: transform .15s, box-shadow .15s; }
+        .et-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.12); }
         .et-foto { position: relative; }
         .et-foto img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
-        .et-badge { position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 6px; background: #d1fae5; color: #047857; font-size: 11px; font-weight: 800; letter-spacing: .5px; padding: 6px 12px; border-radius: 999px; }
+        .et-badge { position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 6px; background: #ffd700; color: #800020; font-size: 11px; font-weight: 800; letter-spacing: .5px; padding: 6px 12px; border-radius: 999px; }
         .et-body { padding: 18px 20px 20px; }
-        .et-toko { display: flex; align-items: center; gap: 6px; color: #9ca3af; font-size: 12px; }
-        .et-judul { font-size: 17px; font-weight: 800; color: #111827; margin: 6px 0; }
+        .et-toko { display: flex; align-items: center; gap: 6px; color: rgba(0,0,0,.5); font-size: 12px; }
+        .et-judul { font-size: 17px; font-weight: 800; color: #000; margin: 6px 0; }
         .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .et-desc { font-size: 13px; color: #6b7280; line-height: 1.55; }
-        .et-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
-        .et-harga-label { font-size: 12px; color: #9ca3af; }
-        .et-harga { font-size: 20px; font-weight: 800; color: #2563eb; }
-        .et-go { width: 44px; height: 44px; border-radius: 14px; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .et-card:hover .et-go { background: #2563eb; }
+        .et-desc { font-size: 13px; color: rgba(0,0,0,.6); line-height: 1.55; }
+        .et-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(0,0,0,.08); }
+        .et-harga-label { font-size: 12px; color: rgba(0,0,0,.5); }
+        .et-harga { font-size: 20px; font-weight: 800; color: #800020; }
+        .et-go { width: 44px; height: 44px; border-radius: 14px; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .et-card:hover .et-go { background: #800020; }
 
         /* Product Grid */
         .product-grid {
@@ -475,46 +476,52 @@ if ($navUid !== null) {
         </div>
         <ul class="sidebar-menu">
 
-<ul class="space-y-1 font-medium text-sm text-gray-700">
+<ul class="space-y-1 font-medium text-sm text-black/70">
     <li>
-        <a href="index.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-orange-50 hover:text-orange-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-500"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <a href="Home.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#ffd700]/25 hover:text-[#800020] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-black/40"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Beranda</span>
         </a>
     </li>
     <li>
-        <a href="kategori-elektronik.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-orange-50 hover:text-orange-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-500"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-            <span>Kategori Elektronik</span>
-        </a>
-    </li>
-    <li>
-        <a href="kategori-makanan.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-orange-50 hover:text-orange-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-500"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        <a href="Home.php?kat=Makanan" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#ffd700]/25 hover:text-[#800020] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-black/40"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
             <span>Kategori Makanan</span>
         </a>
     </li>
     <li>
-        <a href="kategori-sepatu.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-orange-50 hover:text-orange-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-500"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
+        <a href="Home.php?kat=Pakaian" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#ffd700]/25 hover:text-[#800020] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-black/40"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+            <span>Kategori Pakaian</span>
+        </a>
+    </li>
+    <li>
+        <a href="Home.php?kat=Sepatu" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#ffd700]/25 hover:text-[#800020] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-black/40"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
             <span>Kategori Sepatu</span>
         </a>
     </li>
     <li>
-        <a href="pesanan.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-orange-50 hover:text-orange-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-500"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <a href="Home.php?kat=Minuman" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#ffd700]/25 hover:text-[#800020] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-black/40"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
+            <span>Kategori Minuman</span>
+        </a>
+    </li>
+    <li>
+        <a href="detailpenjualan.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#ffd700]/25 hover:text-[#800020] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-black/40"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
             <span>Pesanan Saya</span>
         </a>
     </li>
     <li>
-        <a href="ulasan.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-orange-50 hover:text-orange-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-500"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span>Ulasan & Penilaian</span>
+        <a href="upload.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#ffd700]/25 hover:text-[#800020] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-black/40"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span>Upload Produk</span>
         </a>
     </li>
     <li>
-        <a href="pengaturan.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-orange-50 hover:text-orange-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-500"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <a href="editprofile.php" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#ffd700]/25 hover:text-[#800020] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-black/40"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
             <span>Pengaturan Akun</span>
         </a>
     </li>
@@ -530,12 +537,13 @@ if ($navUid !== null) {
 
     <div class="container">
         <!-- Banner Promo -->
-        <section class="hero-banner">
+        <section class="hero-banner lux-muncul">
+            <span class="lux-eyebrow" style="color:#ffd700;">Koleksi Pilihan Sekolah</span>
             <h1 class="font-extrabold">Produk paling populer akhir akhir ini</h1>
             <p>Ma</p>
         </section>
 
-        <section class="etalase-head">
+        <section class="etalase-head" id="kategori">
             <div>
                 <h2>Jelajahi Etalase Sekolah</h2>
                 <p>Pilih kategori penawaran yang ingin kamu lihat hari ini</p>
@@ -548,7 +556,7 @@ if ($navUid !== null) {
             </div>
         </section>
         <?php if ($pencarian !== ''): ?>
-            <p style="font-size:13px;color:#6b7280;margin:-6px 0 14px;">Hasil cari: "<strong><?php echo htmlspecialchars($pencarian); ?></strong>" &bull; <a href="Home.php" style="color:#2563eb;">Reset</a></p>
+            <p style="font-size:13px;color:rgba(0,0,0,.6);margin:-6px 0 14px;">Hasil cari: "<strong><?php echo htmlspecialchars($pencarian); ?></strong>" &bull; <a href="Home.php" style="color:#800020;">Reset</a></p>
         <?php endif; ?>
 
         <!-- Grid Produk -->
@@ -556,7 +564,7 @@ if ($navUid !== null) {
             <?php if (empty($products)): ?>
                 <div class="et-card">
                     <div class="et-body">
-                        <p style="font-size:14px;color:#6b7280;">Belum ada produk<?php echo $kat_filter !== '' ? ' di kategori ini' : ''; ?>. Yuk jadi yang pertama <a href="upload.php" style="color:#2563eb;font-weight:bold;">upload produk</a>!</p>
+                        <p style="font-size:14px;color:rgba(0,0,0,.6);">Belum ada produk<?php echo $kat_filter !== '' ? ' di kategori ini' : ''; ?>. Yuk jadi yang pertama <a href="upload.php" style="color:#800020;font-weight:bold;">upload produk</a>!</p>
                     </div>
                 </div>
             <?php else: ?>
@@ -589,44 +597,13 @@ if ($navUid !== null) {
     <!-- ================= FOOTER SHOPLOCAL ================= -->
     <footer class="mt-10">
 
-        <!-- Strip keunggulan -->
-        <div class="bg-[#ffd700]">
-            <div class="max-w-[1200px] mx-auto px-4 py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-[#4a0013]">
-                <div class="flex items-center gap-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-                    <div><p class="font-bold text-sm">100% Transaksi Aman</p><p class="text-xs opacity-80">Uang kembali jika barang tak sampai</p></div>
-                </div>
-                <div class="flex items-center gap-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
-                    <div><p class="font-bold text-sm">Pengiriman Super Cepat</p><p class="text-xs opacity-80">Same-day khusus area sekolah</p></div>
-                </div>
-                <div class="flex items-center gap-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                    <div><p class="font-bold text-sm">7 Hari Pengembalian</p><p class="text-xs opacity-80">Retur mudah tanpa ribet</p></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Newsletter -->
-        <div class="bg-[#800020] border-t-4 border-[#ffd700]">
-            <div class="max-w-[1200px] mx-auto px-4 py-8 flex flex-col md:flex-row items-center gap-5 justify-between">
-                <div class="text-center md:text-left">
-                    <h3 class="text-[#ffd700] text-xl font-bold">Dapatkan Promo Spesial!</h3>
-                    <p class="text-white/80 text-sm mt-1">Daftarkan email kamu untuk info diskon & produk terbaru Skajumart.</p>
-                </div>
-                <form id="newsletterForm" class="flex w-full md:w-auto">
-                    <input id="newsletterEmail" type="email" required placeholder="Alamat email kamu..."
-                        class="w-full md:w-72 px-4 py-2.5 rounded-l-lg text-sm outline-none">
-                    <button class="bg-[#ffd700] hover:bg-[#e6c200] text-[#800020] font-bold px-5 text-sm rounded-r-lg transition flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                        Langganan
-                    </button>
-                </form>
-            </div>
-            <p id="newsletterOk" class="hidden text-center text-[#ffd700] text-sm pb-5 -mt-3">Terima kasih sudah berlangganan! Cek email kamu untuk voucher perdana.</p>
-        </div>
-
         <!-- Konten utama footer -->
+        <div class="bg-[#ffd700]">
+            <div class="max-w-[1200px] mx-auto px-4 py-4 flex items-center justify-center gap-3 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#800020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                <p class="font-bold text-sm" style="color:#800020;">Pengiriman Super Cepat &bull; <span class="font-normal">Same-day khusus area sekolah</span></p>
+            </div>
+        </div>
         <div class="bg-[#4a0013] text-white/85">
             <div class="max-w-[1200px] mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 
@@ -652,10 +629,10 @@ if ($navUid !== null) {
                 <div>
                     <p class="text-[#ffd700] font-bold text-sm uppercase tracking-wider mb-4">Belanja</p>
                     <ul class="space-y-2.5 text-sm">
-                        <li><a href="mulaiberjalan.php" class="hover:text-[#ffd700] transition">Semua Produk</a></li>
-                        <li><a href="kategori-elektronik.php" class="hover:text-[#ffd700] transition">Kategori Elektronik</a></li>
-                        <li><a href="kategori-makanan.php" class="hover:text-[#ffd700] transition">Kategori Makanan</a></li>
-                        <li><a href="kategori-sepatu.php" class="hover:text-[#ffd700] transition">Kategori Sepatu</a></li>
+                        <li><a href="Home.php" class="hover:text-[#ffd700] transition">Semua Produk</a></li>
+                        <li><a href="Home.php?kat=Makanan" class="hover:text-[#ffd700] transition">Kategori Makanan</a></li>
+                        <li><a href="Home.php?kat=Pakaian" class="hover:text-[#ffd700] transition">Kategori Pakaian</a></li>
+                        <li><a href="Home.php?kat=Sepatu" class="hover:text-[#ffd700] transition">Kategori Sepatu</a></li>
                         <li><a href="detailpenjualan.php" class="hover:text-[#ffd700] transition">Lacak Pesanan</a></li>
                     </ul>
                 </div>
@@ -663,39 +640,22 @@ if ($navUid !== null) {
                 <div>
                     <p class="text-[#ffd700] font-bold text-sm uppercase tracking-wider mb-4">Bantuan</p>
                     <ul class="space-y-2.5 text-sm">
-                        <li><a href="profile.php" class="hover:text-[#ffd700] transition">Akun Saya</a></li>
                         <li><a href="chat.php" class="hover:text-[#ffd700] transition">Chat Penjual</a></li>
-                        <li><a href="#" class="hover:text-[#ffd700] transition">Cara Belanja</a></li>
-                        <li><a href="#" class="hover:text-[#ffd700] transition">Kebijakan Pengembalian</a></li>
-                        <li><a href="#" class="hover:text-[#ffd700] transition">Syarat & Ketentuan</a></li>
+                        <li><a href="chat_admin.php" class="hover:text-[#ffd700] transition">Chat Admin</a></li>
+                        <li><a href="detailpenjualan.php" class="hover:text-[#ffd700] transition">Lacak Pesanan</a></li>
+                        <li><a href="mulaiberjalan.php" class="hover:text-[#ffd700] transition">Keranjang Belanja</a></li>
+                        <li><a href="mulai_jualan.php" class="hover:text-[#ffd700] transition">Mulai Jualan</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <p class="text-[#ffd700] font-bold text-sm uppercase tracking-wider mb-4">Hubungi Kami</p>
-                    <ul class="space-y-3 text-sm text-white/70">
-                        <li class="flex items-start gap-2.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0 text-[#ffd700]"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                            Kantin Utama Skajumart, Jl. Sekolah No. 1
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#ffd700]"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                            08xx-xxxx-xxxx (Senin–Jumat)
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#ffd700]"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                            halo@skajumart.sekolah.id
-                        </li>
+                    <p class="text-[#ffd700] font-bold text-sm uppercase tracking-wider mb-4">Akun Saya</p>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="profile.php" class="hover:text-[#ffd700] transition">Profil Saya</a></li>
+                        <li><a href="editprofile.php" class="hover:text-[#ffd700] transition">Edit Profile</a></li>
+                        <li><a href="upload.php" class="hover:text-[#ffd700] transition">Upload Produk</a></li>
+                        <li><a href="logout.php" class="hover:text-[#ffd700] transition">Keluar</a></li>
                     </ul>
-                    <p class="text-[#ffd700] font-bold text-xs uppercase tracking-wider mt-5 mb-2.5">Pembayaran & Kurir</p>
-                    <div class="flex flex-wrap gap-1.5">
-                        <span class="text-[11px] font-bold border border-white/25 rounded-md px-2 py-1">COD</span>
-                        <span class="text-[11px] font-bold border border-white/25 rounded-md px-2 py-1">Transfer</span>
-                        <span class="text-[11px] font-bold border border-white/25 rounded-md px-2 py-1">QRIS</span>
-                        <span class="text-[11px] font-bold border border-white/25 rounded-md px-2 py-1">JNE</span>
-                        <span class="text-[11px] font-bold border border-white/25 rounded-md px-2 py-1">J&T</span>
-                        <span class="text-[11px] font-bold border border-white/25 rounded-md px-2 py-1">Antar Sekolah</span>
-                    </div>
                 </div>
 
             </div>
@@ -724,14 +684,6 @@ if ($navUid !== null) {
     <script>
         document.getElementById('footYear').textContent = new Date().getFullYear();
 
-        document.getElementById('newsletterForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-            if (document.getElementById('newsletterEmail').value) {
-                document.getElementById('newsletterOk').classList.remove('hidden');
-                document.getElementById('newsletterEmail').value = '';
-            }
-        });
-
         const toTopBtn = document.getElementById('toTopBtn');
         window.addEventListener('scroll', function () {
             if (window.scrollY > 400) {
@@ -751,16 +703,16 @@ if ($navUid !== null) {
         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        <span class="absolute right-20 bg-gray-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+        <span class="absolute right-20 bg-black text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
             Upload Produk
         </span>
     </a>
 
-    <a href="chat.php" class="fixed bottom-8 right-8 bg-red-600 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.12)] z-50 group">
+    <a href="chat.php" class="fixed bottom-8 right-8 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.12)] z-50 group hover:opacity-90 transition" style="background-color:#800020;">
         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"></path>
         </svg>
-        <span class="absolute right-20 bg-gray-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+        <span class="absolute right-20 bg-black text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
             Chat Penjual
         </span>
     </a>

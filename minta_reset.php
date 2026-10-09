@@ -37,19 +37,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>minta reset password</title>
+    <link rel="stylesheet" href="lux.css?v=2">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 w-full max-w-md">
+<body class="bg-white min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-black/10 w-full max-w-md">
         <h1 class="text-xl font-bold mb-2">Verifikasi Email</h1>
-        <p class="text-xs text-gray-500 mb-4">Masukkan email akun kamu untuk menerima link reset password.</p>
+        <p class="text-xs text-black/50 mb-4">Masukkan email akun kamu untuk menerima link reset password.</p>
 
-        <?php if ($msg): ?><div class="p-3 mb-3 bg-green-50 text-green-700 text-xs rounded-xl"><?= $msg ?></div><?php endif; ?>
+        <?php if ($msg): ?><div class="p-3 mb-3 bg-[#ffd700]/20 text-black text-xs rounded-xl"><?= $msg ?></div><?php endif; ?>
         <?php if ($err): ?><div class="p-3 mb-3 bg-red-50 text-red-700 text-xs rounded-xl"><?= $err ?></div><?php endif; ?>
 
         <form method="post" class="space-y-3">
             <input type="email" name="email" required placeholder="Email terdaftar" class="w-full px-4 py-2 border rounded-xl text-sm">
-            <button type="submit" class="w-full bg-orange-500 text-white font-bold py-2 rounded-xl text-sm">Kirim Link Reset</button>
+            <button type="submit" class="w-full bg-[#800020] text-white font-bold py-2 rounded-xl text-sm">Kirim Link Reset</button>
         </form>
     </div>
     

@@ -106,88 +106,89 @@ $inisial = strtoupper(substr((string)$user['nama_lengkap'], 0, 1));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Profile | Skajumart</title>
+    <link rel="stylesheet" href="lux.css?v=2">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body class="bg-gray-100 text-gray-800 font-sans min-h-screen py-8">
+<body class="bg-black/5 text-black font-sans min-h-screen py-8">
 
     <div class="max-w-2xl mx-auto px-4">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-black/10">
 
-            <a href="profile.php" class="inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700 mb-4">
+            <a href="profile.php" class="inline-flex items-center gap-1 text-sm font-semibold text-[#800020] hover:text-black mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                 Kembali ke Profil
             </a>
 
             <div class="flex items-center gap-4 mb-6">
                 <?php if (!empty($user['foto_profil'])): ?>
-                    <img src="<?php echo $e($user['foto_profil']); ?>" class="w-16 h-16 rounded-full object-cover border-2 border-orange-200" alt="Foto profil">
+                    <img src="<?php echo $e($user['foto_profil']); ?>" class="w-16 h-16 rounded-full object-cover border-2 border-[#ffd700]" alt="Foto profil">
                 <?php else: ?>
-                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center text-2xl font-extrabold">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#800020] to-black text-white flex items-center justify-center text-2xl font-extrabold">
                         <?php echo $e($inisial); ?>
                     </div>
                 <?php endif; ?>
                 <div>
                     <h1 class="text-xl font-extrabold">Edit Profile</h1>
-                    <p class="text-sm text-gray-500">@<?php echo $e($user['username']); ?></p>
+                    <p class="text-sm text-black/50">@<?php echo $e($user['username']); ?></p>
                 </div>
             </div>
 
             <?php if ($msg): ?>
-                <div class="mb-4 px-4 py-3 rounded-2xl text-sm font-medium bg-green-50 text-green-700 border border-green-200"><?php echo $e($msg); ?></div>
+                <div class="mb-4 px-4 py-3 rounded-2xl text-sm font-medium bg-[#ffd700]/20 text-black border border-[#800020]"><?php echo $e($msg); ?></div>
             <?php endif; ?>
             <?php if ($err): ?>
                 <div class="mb-4 px-4 py-3 rounded-2xl text-sm font-medium bg-red-50 text-red-700 border border-red-200"><?php echo $e($err); ?></div>
             <?php endif; ?>
             <?php if (isset($_GET['saved'])): ?>
-                <div class="mb-4 px-4 py-3 rounded-2xl text-sm font-medium bg-green-50 text-green-700 border border-green-200">Perubahan tersimpan.</div>
+                <div class="mb-4 px-4 py-3 rounded-2xl text-sm font-medium bg-[#ffd700]/20 text-black border border-[#800020]">Perubahan tersimpan.</div>
             <?php endif; ?>
 
             <form method="post" action="editprofile.php" enctype="multipart/form-data" class="space-y-4">
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Nama Lengkap</label>
                     <input type="text" name="nama_lengkap" required value="<?php echo $e($user['nama_lengkap']); ?>"
-                        class="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                        class="w-full px-4 py-2.5 rounded-2xl border border-black/10 text-sm outline-none focus:border-[#800020] focus:ring-2 focus:ring-[#ffd700]">
                 </div>
 
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Username (tidak bisa diubah)</label>
                     <input type="text" value="<?php echo $e($user['username']); ?>" disabled
-                        class="w-full px-4 py-2.5 rounded-2xl border border-gray-200 bg-gray-50 text-sm text-gray-500">
+                        class="w-full px-4 py-2.5 rounded-2xl border border-black/10 bg-black/5 text-sm text-black/50">
                 </div>
 
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Email</label>
                     <input type="email" name="email" required value="<?php echo $e($user['email']); ?>"
-                        class="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                        class="w-full px-4 py-2.5 rounded-2xl border border-black/10 text-sm outline-none focus:border-[#800020] focus:ring-2 focus:ring-[#ffd700]">
                 </div>
 
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">No HP</label>
                     <input type="text" name="no_hp" value="<?php echo $e($user['no_hp']); ?>" placeholder="08xx-xxxx-xxxx"
-                        class="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                        class="w-full px-4 py-2.5 rounded-2xl border border-black/10 text-sm outline-none focus:border-[#800020] focus:ring-2 focus:ring-[#ffd700]">
                 </div>
 
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Alamat</label>
                     <textarea name="alamat" rows="2" placeholder="Alamat pengiriman"
-                        class="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"><?php echo $e($user['alamat']); ?></textarea>
+                        class="w-full px-4 py-2.5 rounded-2xl border border-black/10 text-sm outline-none focus:border-[#800020] focus:ring-2 focus:ring-[#ffd700]"><?php echo $e($user['alamat']); ?></textarea>
                 </div>
 
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Foto Profil (opsional, JPG/PNG/WEBP maks 2MB)</label>
                     <input type="file" name="avatar_file" accept=".jpg,.jpeg,.png,.webp"
-                        class="w-full text-sm file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-orange-50 file:text-orange-600 file:font-semibold hover:file:bg-orange-100">
+                        class="w-full text-sm file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-[#ffd700]/40 file:text-[#800020] file:font-semibold hover:file:bg-[#ffd700]/60">
                 </div>
 
                 <div>
                     <label class="block text-sm font-semibold mb-1.5">Password Baru (kosongkan jika tidak diubah)</label>
                     <input type="password" name="password_baru" placeholder="Minimal 4 karakter" autocomplete="new-password"
-                        class="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                        class="w-full px-4 py-2.5 rounded-2xl border border-black/10 text-sm outline-none focus:border-[#800020] focus:ring-2 focus:ring-[#ffd700]">
                 </div>
 
                 <button type="submit"
-                    class="w-full bg-gradient-to-r from-orange-500 to-rose-600 hover:opacity-95 text-white font-bold py-3 rounded-2xl transition">
+                    class="w-full font-bold py-3 rounded-2xl transition hover:opacity-90" style="background-color:#800020;color:#ffd700;">
                     Simpan Perubahan
                 </button>
             </form>

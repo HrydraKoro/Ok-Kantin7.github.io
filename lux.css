@@ -1,0 +1,124 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --lux-marun: #800020;
+  --lux-marun-tua: #4a0013;
+  --lux-hitam: #0a0a0a;
+  --lux-emas: #ffd700;
+  --lux-emas-tua: #c9a400;
+  --lux-putih: #ffffff;
+  --lux-krem: #faf7f0;
+}
+
+/* ===== Fondasi elegan ===== */
+body {
+  font-family: 'Inter', "Segoe UI", Arial, sans-serif !important;
+  background-color: var(--lux-krem);
+}
+h1, h2, .lux-serif {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  letter-spacing: .2px;
+}
+::selection { background: var(--lux-emas); color: var(--lux-marun-tua); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #f1ece2; }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--lux-marun), var(--lux-marun-tua)); border-radius: 8px; }
+
+/* ===== Ornamen pembatas emas ===== */
+.lux-divider {
+  display: flex; align-items: center; gap: 12px; margin: 8px 0 18px;
+}
+.lux-divider::before, .lux-divider::after {
+  content: ""; height: 1px; flex: 1;
+  background: linear-gradient(90deg, transparent, var(--lux-emas), transparent);
+}
+.lux-divider span { color: var(--lux-emas-tua); font-size: 12px; letter-spacing: 3px; font-weight: 700; }
+
+/* ===== Tombol mewah ===== */
+.lux-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, var(--lux-marun) 0%, var(--lux-marun-tua) 100%);
+  color: var(--lux-emas) !important; font-weight: 700;
+  padding: 12px 26px; border-radius: 14px; border: 1px solid rgba(255,215,0,.35);
+  box-shadow: 0 8px 20px rgba(128,0,32,.25);
+  transition: transform .15s, box-shadow .15s;
+  text-decoration: none; cursor: pointer;
+}
+.lux-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(128,0,32,.35); }
+.lux-btn-gold {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, #ffe45c 0%, var(--lux-emas) 50%, var(--lux-emas-tua) 100%);
+  color: var(--lux-marun-tua) !important; font-weight: 800;
+  padding: 12px 26px; border-radius: 14px; border: 0;
+  box-shadow: 0 8px 20px rgba(201,164,0,.35);
+  transition: transform .15s, box-shadow .15s;
+  text-decoration: none; cursor: pointer;
+}
+.lux-btn-gold:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(201,164,0,.45); }
+
+/* ===== Kartu mewah ===== */
+.lux-card {
+  background: var(--lux-putih);
+  border: 1px solid rgba(128,0,32,.08);
+  border-radius: 22px;
+  box-shadow: 0 2px 10px rgba(20,10,5,.05);
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.lux-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(201,164,0,.55);
+  box-shadow: 0 16px 38px rgba(128,0,32,.12);
+}
+
+/* ===== Lencana emas ===== */
+.lux-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, #ffe45c, var(--lux-emas));
+  color: var(--lux-marun-tua);
+  font-size: 11px; font-weight: 800; letter-spacing: 1px;
+  padding: 6px 14px; border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(201,164,0,.35);
+}
+
+/* ===== Input elegan ===== */
+.lux-input {
+  width: 100%; padding: 12px 16px; font-size: 14px;
+  border: 1px solid rgba(0,0,0,.14); border-radius: 14px; outline: none;
+  background: var(--lux-putih); transition: border-color .15s, box-shadow .15s;
+}
+.lux-input:focus { border-color: var(--lux-marun); box-shadow: 0 0 0 3px rgba(255,215,0,.35); }
+
+/* ===== Navbar mewah (untuk .navbar klasik) ===== */
+.navbar {
+  border-bottom: 2px solid var(--lux-emas);
+  box-shadow: 0 6px 24px rgba(74,0,19,.25);
+}
+
+/* ===== Judul seksi ala butik ===== */
+.lux-eyebrow {
+  display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 3px;
+  color: var(--lux-emas-tua); text-transform: uppercase; margin-bottom: 6px;
+}
+
+/* ===== Animasi masuk halus ===== */
+@keyframes lux-naik {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.lux-muncul { animation: lux-naik .5s ease both; }
+
+/* ===== Footer mewah ===== */
+footer { border-top: 2px solid var(--lux-emas); }
+
+/* ===== Tombol auth & form (Login, Register, Reset) ===== */
+.login-button, .card button[type="submit"] {
+  background: linear-gradient(135deg, var(--lux-marun) 0%, var(--lux-marun-tua) 100%) !important;
+  color: var(--lux-emas) !important;
+  border: 1px solid rgba(255,215,0,.4) !important;
+  box-shadow: 0 8px 20px rgba(128,0,32,.25) !important;
+  letter-spacing: .3px;
+}
+.login-button:hover, .card button[type="submit"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(128,0,32,.35) !important;
+}

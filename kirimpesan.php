@@ -1,69 +1,65 @@
 <?php
-// Tampilkan error PHP jika ada (Hanya untuk proses perbaikan)
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+session_start();
+require_once __DIR__ . '/koneksi.php';
+header('Content-Type: application/json; charset=utf-8');
 
-include 'koneksi.php';
-header('Content-Type: application/json');
+$myId = isset($_SESSION['userid']) ? (int)$_SESSION['userid'] : (isset($_SESSION['UserID']) ? (int)$_SESSION['UserID'] : 0);
+if ($myId <= 0) { echo json_encode(["status" => "gagal", "pesan" => "Belum login."]); exit; }
 
-$pengirim_id = $_POST['pengirim_id'] ?? null;
-$penerima_id = $_POST['penerima_id'] ?? null;
-$isi_pesan = $_POST['isi_pesan'] ?? '';
+$penerima_id = (int)($_POST['penerima_id'] ?? 0);
+$isi_pesan = trim($_POST['isi_pesan'] ?? '');
 $gambar_path = null;
 
-// Cek apakah ID kosong
-if (!$pengirim_id || !$penerima_id) {
-    echo json_encode(["status" => "gagal", "pesan" => "ID Pengirim atau Penerima kosong. Cek JavaScript Anda."]);
+if ($penerima_id <= 0 || $penerima_id === $myId) {
+    echo json_encode(["status" => "gagal", "pesan" => "Penerima tidak valid."]);
+    exit;
+}
+if ($isi_pesan === '' && (!isset($_FILES['gambar']) || $_FILES['gambar']['error'] !== UPLOAD_ERR_OK)) {
+    echo json_encode(["status" => "gagal", "pesan" => "Pesan kosong."]);
     exit;
 }
 
-// Proses Upload Foto
+// Pastikan penerima ada
+$cek = $conn->prepare("SELECT 1 FROM users WHERE userid = ? LIMIT 1");
+$cek->bind_param("i", $penerima_id);
+$cek->execute();
+if (!$cek->get_result()->fetch_assoc()) {
+    echo json_encode(["status" => "gagal", "pesan" => "Penerima tidak ditemukan."]);
+    exit;
+}
+$cek->close();
+
+// Upload foto (opsional, maks 2MB)
 if (isset($_FILES['gambar']) && $_FILES['gambar']['error'] === UPLOAD_ERR_OK) {
-    $upload_dir = 'uploads/chat/';
-    
-    // Cek apakah folder bisa dibuat
-    if (!is_dir($upload_dir)) {
-        if (!mkdir($upload_dir, 0777, true)) {
-            echo json_encode(["status" => "gagal", "pesan" => "Gagal membuat folder uploads/chat/. Cek izin folder XAMPP Anda."]);
-            exit;
-        }
-    }
-    
-    $file_ext = strtolower(pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION));
-    $valid_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-    
-    if (in_array($file_ext, $valid_ext)) {
-        $file_name = time() . '_' . uniqid() . '.' . $file_ext;
-        $target_file = $upload_dir . $file_name;
-        
-        if (move_uploaded_file($_FILES['gambar']['tmp_name'], $target_file)) {
-            $gambar_path = $target_file;
-        } else {
-            echo json_encode(["status" => "gagal", "pesan" => "Gagal memindahkan file foto yang diupload."]);
-            exit;
-        }
-    } else {
-        echo json_encode(["status" => "gagal", "pesan" => "Format file tidak didukung. Harap upload JPG/PNG."]);
+    if ($_FILES['gambar']['size'] > 2 * 1024 * 1024) {
+        echo json_encode(["status" => "gagal", "pesan" => "Foto maksimal 2MB."]);
         exit;
     }
+    $upload_dir = __DIR__ . '/uploads/chat/';
+    if (!is_dir($upload_dir) && !mkdir($upload_dir, 0777, true)) {
+        echo json_encode(["status" => "gagal", "pesan" => "Gagal menyiapkan folder upload."]);
+        exit;
+    }
+    $file_ext = strtolower(pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION));
+    if (!in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+        echo json_encode(["status" => "gagal", "pesan" => "Format foto harus JPG/PNG/GIF/WEBP."]);
+        exit;
+    }
+    $file_name = time() . '_' . bin2hex(random_bytes(4)) . '.' . $file_ext;
+    if (!move_uploaded_file($_FILES['gambar']['tmp_name'], $upload_dir . $file_name)) {
+        echo json_encode(["status" => "gagal", "pesan" => "Gagal menyimpan foto."]);
+        exit;
+    }
+    $gambar_path = 'uploads/chat/' . $file_name;
 }
 
-// Coba simpan ke database
 $stmt = $conn->prepare("INSERT INTO messages (pengirim_id, penerima_id, isi_pesan, gambar) VALUES (?, ?, ?, ?)");
-
-// Jika prepare gagal (misal karena nama tabel/kolom salah)
 if (!$stmt) {
-    echo json_encode(["status" => "gagal", "pesan" => "Error SQL Prepare: " . $conn->error]);
+    echo json_encode(["status" => "gagal", "pesan" => "Error database."]);
     exit;
 }
-
-$stmt->bind_param("iiss", $pengirim_id, $penerima_id, $isi_pesan, $gambar_path);
-
-if ($stmt->execute()) {
-    echo json_encode(["status" => "sukses"]);
-} else {
-    echo json_encode(["status" => "gagal", "pesan" => "Gagal eksekusi query: " . $stmt->error]);
-}
+$stmt->bind_param("iiss", $myId, $penerima_id, $isi_pesan, $gambar_path);
+echo $stmt->execute()
+    ? json_encode(["status" => "sukses"])
+    : json_encode(["status" => "gagal", "pesan" => "Gagal menyimpan pesan."]);
 $stmt->close();
-?>

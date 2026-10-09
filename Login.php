@@ -63,14 +63,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Login Sekolah</title>
+	<link rel="stylesheet" href="lux.css?v=2">
 	<style>
 		:root {
-			--navy: #12304a;
-			--blue: #2f80ed;
-			--light-blue: #eaf4ff;
-			--text: #183247;
-			--muted: #718096;
-			--border: #d9e5ef;
+			--navy: #4a0013;
+			--blue: #800020;
+			--gold: #ffd700;
+			--light-blue: #fff7e6;
+			--text: #000;
+			--muted: rgba(0,0,0,.55);
+			--border: rgba(0,0,0,.15);
 		}
 
 		* { box-sizing: border-box; }
@@ -78,12 +80,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 		body {
 			margin: 0;
 			min-height: 100vh;
-			display: grid;
+			display: ggrid;
 			place-items: center;
 			padding: 24px;
 			color: var(--text);
 			font-family: "Segoe UI", Arial, sans-serif;
-			background: linear-gradient(135deg, #f7fbff 0%, #dceeff 100%);
+			background: linear-gradient(135deg, #fffdf5 0%, #f5e6c8 100%);
 		}
 
 		.login-card {
@@ -92,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 			background: #ffffff;
 			border: 1px solid rgba(255, 255, 255, 0.8);
 			border-radius: 18px;
-			box-shadow: 0 18px 45px rgba(25, 69, 105, 0.14);
+			box-shadow: 0 18px 45px rgba(74, 0, 19, 0.14);
 		}
 
 		.school-mark {
@@ -145,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 		input:focus {
 			border-color: var(--blue);
-			box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.13);
+			box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.13);
 		}
 
 		.password-wrap { position: relative; }
@@ -185,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 			transition: background 0.2s, transform 0.2s;
 		}
 
-		.login-button:hover { background: #216dcc; transform: translateY(-1px); }
+		.login-button:hover { background: #4a0013; transform: translateY(-1px); }
 
 		.register-text {
 			margin: 24px 0 0;
@@ -204,11 +206,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </head>
 <body>
 	<main class="login-card">
-		<h1>Selamat Datang</h1>
-		<p class="subtitle">Masuk ke portal sekolah</p>
+		<h1>Skajumart</h1>
+		<p class="subtitle">Masuk ke marketplace sekolah</p>
 
 		<?php if (!empty($error)): ?>
 			<div style="padding:11px 13px;border-radius:9px;font-size:14px;margin-bottom:16px;background:#fdecec;color:#b42318;border:1px solid #f5c6c0;"><?php echo htmlspecialchars($error); ?></div>
+		<?php endif; ?>
+		<?php if (isset($_GET['daftar']) && $_GET['daftar'] === 'sukses'): ?>
+			<div style="padding:11px 13px;border-radius:9px;font-size:14px;margin-bottom:16px;background:#e8f8ec;color:#157347;border:1px solid #bfe6c8;">Pendaftaran berhasil! Silakan login.</div>
 		<?php endif; ?>
 
 		<form action="Login.php" method="post">
@@ -233,7 +238,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 			<button class="login-button" type="submit">Login</button>
 		</form>
 
-		<p class="register-text">Belum punya akun? <a href="register.php">Buat di sini</a></p>
+		<p class="register-text"><a href="minta_reset.php">Lupa password?</a></p>
+		<p class="register-text">Belum punya akun? <a href="Register.php">Buat di sini</a></p>
 	</main>
 
 	<script>

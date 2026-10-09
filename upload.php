@@ -120,42 +120,43 @@ $e = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Produk | Skajumart</title>
+    <link rel="stylesheet" href="lux.css?v=2">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { font-family: "Segoe UI", Arial, sans-serif; }
         .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #334155; }
         .field input[type=text], .field input[type=number], .field select, .field textarea {
             width: 100%; padding: 11px 14px; font-size: 14px;
-            border: 1px solid #e2e8f0; border-radius: 14px; outline: none; background: #fff;
+            border: 1px solid rgba(0,0,0,.15); border-radius: 14px; outline: none; background: #fff;
         }
         .field input:focus, .field select:focus, .field textarea:focus {
             border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,.12);
         }
-        #preview img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; border: 1px solid #e2e8f0; }
+        #preview img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; border: 1px solid rgba(0,0,0,.15); }
     </style>
 </head>
-<body class="bg-gray-100 text-gray-800 min-h-screen py-8">
+<body class="bg-black/5 text-black min-h-screen py-8">
 
     <div class="max-w-2xl mx-auto px-4">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-black/10">
 
-            <a href="profile.php" class="inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700 mb-4">
+            <a href="profile.php" class="inline-flex items-center gap-1 text-sm font-semibold text-[#800020] hover:text-black mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                 Kembali ke Profil
             </a>
 
             <div class="flex items-center gap-3 mb-6">
-                <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center">
+                <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#800020] to-black text-white flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
                 </span>
                 <div>
                     <h1 class="text-xl font-extrabold">Upload Produk</h1>
-                    <p class="text-xs text-gray-500">Jual produkmu di Skajumart (maks 4 foto)</p>
+                    <p class="text-xs text-black/50">Jual produkmu di Skajumart (maks 4 foto)</p>
                 </div>
             </div>
 
             <?php if ($msg): ?>
-                <div class="mb-4 px-4 py-3 rounded-2xl text-sm font-medium bg-green-50 text-green-700 border border-green-200"><?= $e($msg) ?></div>
+                <div class="mb-4 px-4 py-3 rounded-2xl text-sm font-medium bg-[#ffd700]/20 text-black border border-[#800020]"><?= $e($msg) ?></div>
             <?php endif; ?>
             <?php if ($err): ?>
                 <div class="mb-4 px-4 py-3 rounded-2xl text-sm font-medium bg-red-50 text-red-700 border border-red-200"><?= $e($err) ?></div>
@@ -196,12 +197,12 @@ $e = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
                 <div class="field">
                     <label>Foto Produk (bisa lebih dari 1, maks 4 — JPG/PNG/WEBP, tiap maks 2MB)</label>
                     <input type="file" name="foto[]" accept=".jpg,.jpeg,.png,.webp" multiple
-                        class="w-full text-sm file:mr-3 file:px-4 file:py-2.5 file:rounded-xl file:border-0 file:bg-orange-50 file:text-orange-600 file:font-bold hover:file:bg-orange-100">
+                        class="w-full text-sm file:mr-3 file:px-4 file:py-2.5 file:rounded-xl file:border-0 file:bg-[#ffd700]/40 file:text-[#800020] file:font-bold hover:file:bg-[#ffd700]/60">
                     <div id="preview" class="flex flex-wrap gap-2 mt-3"></div>
-                    <p id="fotoInfo" class="text-xs text-gray-500 mt-1">Belum ada foto dipilih.</p>
+                    <p id="fotoInfo" class="text-xs text-black/50 mt-1">Belum ada foto dipilih.</p>
                 </div>
 
-                <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-rose-600 hover:opacity-95 text-white font-bold py-3 rounded-2xl transition">
+                <button type="submit" class="w-full font-bold py-3 rounded-2xl transition hover:opacity-90" style="background-color:#800020;color:#ffd700;">
                     Upload Produk
                 </button>
             </form>
@@ -221,10 +222,10 @@ $e = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
                 info.className = 'text-xs text-red-500 mt-1 font-semibold';
             } else if (files.length > 0) {
                 info.textContent = files.length + ' foto dipilih.';
-                info.className = 'text-xs text-green-600 mt-1 font-semibold';
+                info.className = 'text-xs text-black mt-1 font-semibold';
             } else {
                 info.textContent = 'Belum ada foto dipilih.';
-                info.className = 'text-xs text-gray-500 mt-1';
+                info.className = 'text-xs text-black/50 mt-1';
             }
             files.forEach(f => {
                 const img = document.createElement('img');
