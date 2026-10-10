@@ -10,17 +10,20 @@ if ($myId <= 0) {
 
 // Daftar kontak: penjual/admin + siapa pun yang pernah chat dengan saya
 $kontak = [];
-$qc = $conn->prepare("SELECT DISTINCT u.userid, u.nama_lengkap FROM users u
-        LEFT JOIN stores s ON s.userid = u.userid
-        LEFT JOIN messages m ON (m.pengirim_id = u.userid AND m.penerima_id = ?) OR (m.penerima_id = u.userid AND m.pengirim_id = ?)
-        WHERE u.userid <> ? AND (s.storeid IS NOT NULL OR u.role IN ('penjual','admin') OR m.msgid IS NOT NULL)
-        ORDER BY u.nama_lengkap LIMIT 20");
-if ($qc) {
-    $qc->bind_param("iii", $myId, $myId, $myId);
-    $qc->execute();
-    $rc = $qc->get_result();
-    while ($row = $rc->fetch_assoc()) $kontak[] = $row;
-    $qc->close();
+if (isset($conn)) {
+    try {
+        $qc = $conn->prepare("SELECT DISTINCT u.userid, u.nama_lengkap FROM users u
+            LEFT JOIN stores s ON s.userid = u.userid
+            LEFT JOIN messages m ON (m.pengirim_id = u.userid AND m.penerima_id = ?) OR (m.penerima_id = u.userid AND m.pengirim_id = ?)
+            WHERE u.userid <> ? AND (s.storeid IS NOT NULL OR u.role IN ('penjual','admin') OR m.msgid IS NOT NULL)
+            ORDER BY u.nama_lengkap LIMIT 20");
+        $qc->execute([$myId, $myId, $myId]);
+        while ($row = $qc->fetch(PDO::FETCH_ASSOC)) {
+            $kontak[] = $row;
+        }
+    } catch (PDOException $ex) {
+        $kontak = [];
+    }
 }
 
 $target = (int)($_GET['user'] ?? 0);

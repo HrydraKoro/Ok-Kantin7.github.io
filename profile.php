@@ -2,42 +2,48 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
+// Wajib login
 if (!isset($_SESSION['userid']) || $_SESSION['userid'] === '') {
     header("Location: Login.php");
     exit;
 }
 $userid = (int)$_SESSION['userid'];
 
+// Ambil data user dari database (PDO)
 $user = null;
 if (isset($conn)) {
     try {
         $stmt = $conn->prepare("SELECT nama_lengkap, username, email, no_hp, alamat, foto_profil, role, tanggal_daftar FROM users WHERE userid = ? LIMIT 1");
         $stmt->execute([$userid]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-    } catch (PDOException $e) {
+    } catch (PDOException $ex) { // Menggunakan $ex agar tidak bentrok dengan $e
         $user = null;
     }
 }
 
-$nama     = $user['nama_lengkap'] ?? $_SESSION['nama'] ?? $_SESSION['nama_lengkap'] ?? $_SESSION['username'] ?? 'Pengguna';
-$username = $user['username']     ?? $_SESSION['username'] ?? '-';
-$email    = $user['email']        ?? $_SESSION['email'] ?? '-';
-$role     = $user['role']         ?? $_SESSION['role'] ?? '-';
-$no_hp    = $user['no_hp']        ?? '-';
-$alamat   = $user['alamat']       ?? '-';
-$foto     = $user['foto_profil']  ?? '';
-$daftar   = $user['tanggal_daftar'] ?? null;
+// Fallback data
+$nama      = $user['nama_lengkap'] ?? $_SESSION['nama'] ?? $_SESSION['nama_lengkap'] ?? $_SESSION['username'] ?? 'Pengguna';
+$username  = $user['username']     ?? $_SESSION['username'] ?? '-';
+$email     = $user['email']        ?? $_SESSION['email'] ?? '-';
+$role      = $user['role']         ?? $_SESSION['role'] ?? '-';
+$no_hp     = $user['no_hp']        ?? '-';
+$alamat    = $user['alamat']       ?? '-';
+$foto      = $user['foto_profil']  ?? '';
+$daftar    = $user['tanggal_daftar'] ?? null;
 $bergabung = $daftar ? date('d M Y', strtotime($daftar)) : '-';
 
-$_SESSION['nama'] = $nama;
+// Refresh session
+$_SESSION['nama']         = $nama;
 $_SESSION['nama_lengkap'] = $nama;
-$_SESSION['username'] = $username;
-$_SESSION['email'] = $email;
-$_SESSION['role'] = $role;
+$_SESSION['username']     = $username;
+$_SESSION['email']        = $email;
+$_SESSION['role']         = $role;
 
+// Helper sanitasi HTML
 $e = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
 $inisial = strtoupper(substr($nama, 0, 1));
 
+// Hitung pesan belum dibaca
 $unread = 0;
 if (isset($conn)) {
     try {
@@ -45,7 +51,7 @@ if (isset($conn)) {
         $uq->execute([$userid]);
         $row = $uq->fetch(PDO::FETCH_ASSOC);
         $unread = $row ? (int)$row['c'] : 0;
-    } catch (PDOException $e) {
+    } catch (PDOException $ex) { // Menggunakan $ex agar tidak bentrok dengan $e
         $unread = 0;
     }
 }
