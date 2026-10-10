@@ -3,7 +3,7 @@ $host     = getenv('DB_HOST') ?: 'db.wjhvhcqcbpiwmacihnyt.supabase.co';
 $port     = getenv('DB_PORT') ?: '5432';
 $dbname   = getenv('DB_NAME') ?: 'postgres';
 $user     = getenv('DB_USER') ?: 'postgres';
-$password = getenv('DB_PASS') ?: '12@ahamdSKAJU7Jawa@12tes';
+$password = getenv('DB_PASS') ?: '';
 
 try {
     $conn = new PDO("pgsql:host=$host;port=$port;dbname=$dbname", $user, $password, [
