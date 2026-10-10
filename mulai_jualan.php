@@ -11,20 +11,22 @@ $userid = (int)$_SESSION['userid'];
 
 $msg = '';
 $err = '';
+$user = null;
+$store = null;
 
-// Data user sekarang (untuk prefill No HP & Gmail)
-$u = $conn->prepare("SELECT nama_lengkap, email, no_hp FROM users WHERE userid = ? LIMIT 1");
-$u->bind_param("i", $userid);
-$u->execute();
-$user = $u->get_result()->fetch_assoc();
-$u->close();
+try {
+    // Data user sekarang (untuk prefill No HP & Gmail)
+    $u = $conn->prepare("SELECT nama_lengkap, email, no_hp FROM users WHERE userid = ? LIMIT 1");
+    $u->execute([$userid]);
+    $user = $u->fetch(PDO::FETCH_ASSOC);
 
-// Toko milik user (kalau sudah pernah daftar)
-$s = $conn->prepare("SELECT storeid, nama_toko, tanggal_dibuat FROM stores WHERE userid = ? LIMIT 1");
-$s->bind_param("i", $userid);
-$s->execute();
-$store = $s->get_result()->fetch_assoc();
-$s->close();
+    // Toko milik user (kalau sudah pernah daftar)
+    $s = $conn->prepare("SELECT storeid, nama_toko, tanggal_dibuat FROM stores WHERE userid = ? LIMIT 1");
+    $s->execute([$userid]);
+    $store = $s->fetch(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    // Abaikan jika error query awal
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama_toko = trim($_POST['nama_toko'] ?? '');
@@ -36,47 +38,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!filter_var($gmail, FILTER_VALIDATE_EMAIL)) {
         $err = 'Gmail tidak valid.';
     } else {
-        // Email tidak boleh dipakai akun lain
-        $cek = $conn->prepare("SELECT userid FROM users WHERE email = ? AND userid <> ? LIMIT 1");
-        $cek->bind_param("si", $gmail, $userid);
-        $cek->execute();
-        $cek->store_result();
-        if ($cek->num_rows > 0) {
-            $err = 'Gmail sudah dipakai akun lain.';
-        } else {
-            if ($store) {
-                $up = $conn->prepare("UPDATE stores SET nama_toko = ? WHERE storeid = ?");
-                $up->bind_param("si", $nama_toko, $store['storeid']);
-                $okToko = $up->execute();
-                $up->close();
+        try {
+            // Email tidak boleh dipakai akun lain
+            $cek = $conn->prepare("SELECT userid FROM users WHERE email = ? AND userid <> ? LIMIT 1");
+            $cek->execute([$gmail, $userid]);
+            
+            if ($cek->fetch(PDO::FETCH_ASSOC)) {
+                $err = 'Gmail sudah dipakai akun lain.';
             } else {
-                $ins = $conn->prepare("INSERT INTO stores (userid, nama_toko) VALUES (?, ?)");
-                $ins->bind_param("is", $userid, $nama_toko);
-                $okToko = $ins->execute();
-                $ins->close();
-            }
-            $upU = $conn->prepare("UPDATE users SET no_hp = ?, email = ?, role = 'penjual' WHERE userid = ?");
-            $upU->bind_param("ssi", $no_hp, $gmail, $userid);
-            $okUser = $upU->execute();
-            $upU->close();
+                if ($store) {
+                    $up = $conn->prepare("UPDATE stores SET nama_toko = ? WHERE storeid = ?");
+                    $okToko = $up->execute([$nama_toko, $store['storeid']]);
+                } else {
+                    $ins = $conn->prepare("INSERT INTO stores (userid, nama_toko) VALUES (?, ?)");
+                    $okToko = $ins->execute([$userid, $nama_toko]);
+                }
+                
+                $upU = $conn->prepare("UPDATE users SET no_hp = ?, email = ?, role = 'penjual' WHERE userid = ?");
+                $okUser = $upU->execute([$no_hp, $gmail, $userid]);
 
-            if ($okToko && $okUser) {
-                $msg = 'Toko "' . $nama_toko . '" berhasil disimpan! Akunmu sekarang menjadi penjual.';
-                $_SESSION['role'] = 'penjual';
-                $_SESSION['email'] = $gmail;
-                $user['no_hp'] = $no_hp;
-                $user['email'] = $gmail;
-                // refresh data toko
-                $s = $conn->prepare("SELECT storeid, nama_toko, tanggal_dibuat FROM stores WHERE userid = ? LIMIT 1");
-                $s->bind_param("i", $userid);
-                $s->execute();
-                $store = $s->get_result()->fetch_assoc();
-                $s->close();
-            } else {
-                $err = 'Gagal menyimpan toko.';
+                if ($okToko && $okUser) {
+                    $msg = 'Toko "' . $nama_toko . '" berhasil disimpan! Akunmu sekarang menjadi penjual.';
+                    $_SESSION['role'] = 'penjual';
+                    $_SESSION['email'] = $gmail;
+                    $user['no_hp'] = $no_hp;
+                    $user['email'] = $gmail;
+                    
+                    // refresh data toko
+                    $s = $conn->prepare("SELECT storeid, nama_toko, tanggal_dibuat FROM stores WHERE userid = ? LIMIT 1");
+                    $s->execute([$userid]);
+                    $store = $s->fetch(PDO::FETCH_ASSOC);
+                } else {
+                    $err = 'Gagal menyimpan data ke database.';
+                }
             }
+        } catch (PDOException $e) {
+            $err = 'Terjadi kesalahan pada database saat memproses data.';
         }
-        $cek->close();
     }
 }
 

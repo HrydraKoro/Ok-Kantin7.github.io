@@ -6,26 +6,30 @@ require_once __DIR__ . '/koneksi.php';
 $statProduk = 0; $statToko = 0; $statKat = 0;
 $kats = []; $unggulan = [];
 
-$q = $conn->query("SELECT COUNT(*) AS c FROM products WHERE status = 'aktif'");
-if ($q) $statProduk = (int)$q->fetch_assoc()['c'];
-$q = $conn->query("SELECT COUNT(*) AS c FROM stores");
-if ($q) $statToko = (int)$q->fetch_assoc()['c'];
-$q = $conn->query("SELECT COUNT(*) AS c FROM categories");
-if ($q) $statKat = (int)$q->fetch_assoc()['c'];
+try {
+    $q = $conn->query("SELECT COUNT(*) AS c FROM products WHERE status = 'aktif'");
+    if ($q) { $r = $q->fetch(PDO::FETCH_ASSOC); $statProduk = $r ? (int)$r['c'] : 0; }
 
-$qk = $conn->query("SELECT c.categoryid, c.nama_kategori, COUNT(p.productid) AS jml FROM categories c LEFT JOIN products p ON p.categoryid = c.categoryid AND p.status = 'aktif' GROUP BY c.categoryid ORDER BY jml DESC LIMIT 6");
-if ($qk) while ($r = $qk->fetch_assoc()) $kats[] = $r;
+    $q = $conn->query("SELECT COUNT(*) AS c FROM stores");
+    if ($q) { $r = $q->fetch(PDO::FETCH_ASSOC); $statToko = $r ? (int)$r['c'] : 0; }
 
-$qp = $conn->prepare("SELECT p.productid, p.nama_produk, p.deskripsi, p.harga, p.foto_produk, c.nama_kategori, s.nama_toko
-                      FROM products p
-                      LEFT JOIN categories c ON c.categoryid = p.categoryid
-                      LEFT JOIN stores s ON s.storeid = p.storeid
-                      WHERE p.status = 'aktif' ORDER BY p.productid DESC LIMIT 8");
-if ($qp) {
-    $qp->execute();
-    $res = $qp->get_result();
-    while ($r = $res->fetch_assoc()) $unggulan[] = $r;
-    $qp->close();
+    $q = $conn->query("SELECT COUNT(*) AS c FROM categories");
+    if ($q) { $r = $q->fetch(PDO::FETCH_ASSOC); $statKat = $r ? (int)$r['c'] : 0; }
+
+    $qk = $conn->query("SELECT c.categoryid, c.nama_kategori, COUNT(p.productid) AS jml FROM categories c LEFT JOIN products p ON p.categoryid = c.categoryid AND p.status = 'aktif' GROUP BY c.categoryid ORDER BY jml DESC LIMIT 6");
+    if ($qk) while ($r = $qk->fetch(PDO::FETCH_ASSOC)) $kats[] = $r;
+
+    $qp = $conn->prepare("SELECT p.productid, p.nama_produk, p.deskripsi, p.harga, p.foto_produk, c.nama_kategori, s.nama_toko
+                          FROM products p
+                          LEFT JOIN categories c ON c.categoryid = p.categoryid
+                          LEFT JOIN stores s ON s.storeid = p.storeid
+                          WHERE p.status = 'aktif' ORDER BY p.productid DESC LIMIT 8");
+    if ($qp) {
+        $qp->execute();
+        while ($r = $qp->fetch(PDO::FETCH_ASSOC)) $unggulan[] = $r;
+    }
+} catch (PDOException $e) {
+    // Abaikan error (biarkan array kosong jika tabel belum ada)
 }
 
 $isLogin = isset($_SESSION['userid']) && $_SESSION['userid'] !== '';

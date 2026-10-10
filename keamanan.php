@@ -14,26 +14,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $baru = $_POST['password_baru'] ?? '';
     $konf = $_POST['konfirmasi'] ?? '';
 
-    $s = $conn->prepare("SELECT password FROM users WHERE userid = ? LIMIT 1");
-    $s->bind_param("i", $userid);
-    $s->execute();
-    $row = $s->get_result()->fetch_assoc();
-    $s->close();
+    try {
+        $s = $conn->prepare("SELECT password FROM users WHERE userid = ? LIMIT 1");
+        $s->execute([$userid]);
+        $row = $s->fetch(PDO::FETCH_ASSOC);
 
-    $cocok = $row && (password_verify($lama, (string)$row['password']) || hash_equals((string)$row['password'], $lama));
-    if (!$cocok) {
-        $err = 'Password lama salah.';
-    } elseif (strlen($baru) < 4) {
-        $err = 'Password baru minimal 4 karakter.';
-    } elseif ($baru !== $konf) {
-        $err = 'Konfirmasi password tidak sama.';
-    } else {
-        $hash = password_hash($baru, PASSWORD_DEFAULT);
-        $up = $conn->prepare("UPDATE users SET password = ? WHERE userid = ?");
-        $up->bind_param("si", $hash, $userid);
-        if ($up->execute()) $msg = 'Password berhasil diganti. Gunakan password baru saat login berikutnya.';
-        else $err = 'Gagal menyimpan password.';
-        $up->close();
+        $cocok = $row && (password_verify($lama, (string)$row['password']) || hash_equals((string)$row['password'], $lama));
+        if (!$cocok) {
+            $err = 'Password lama salah.';
+        } elseif (strlen($baru) < 4) {
+            $err = 'Password baru minimal 4 karakter.';
+        } elseif ($baru !== $konf) {
+            $err = 'Konfirmasi password tidak sama.';
+        } else {
+            $hash = password_hash($baru, PASSWORD_DEFAULT);
+            $up = $conn->prepare("UPDATE users SET password = ? WHERE userid = ?");
+            if ($up->execute([$hash, $userid])) {
+                $msg = 'Password berhasil diganti. Gunakan password baru saat login berikutnya.';
+            } else {
+                $err = 'Gagal menyimpan password.';
+            }
+        }
+    } catch (PDOException $e) {
+        $err = 'Terjadi kesalahan sistem, tidak bisa mengubah password.';
     }
 }
 $e = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');

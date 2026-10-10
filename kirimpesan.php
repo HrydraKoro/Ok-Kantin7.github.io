@@ -19,47 +19,46 @@ if ($isi_pesan === '' && (!isset($_FILES['gambar']) || $_FILES['gambar']['error'
     exit;
 }
 
-// Pastikan penerima ada
-$cek = $conn->prepare("SELECT 1 FROM users WHERE userid = ? LIMIT 1");
-$cek->bind_param("i", $penerima_id);
-$cek->execute();
-if (!$cek->get_result()->fetch_assoc()) {
-    echo json_encode(["status" => "gagal", "pesan" => "Penerima tidak ditemukan."]);
-    exit;
-}
-$cek->close();
+try {
+    // Pastikan penerima ada
+    $cek = $conn->prepare("SELECT 1 FROM users WHERE userid = ? LIMIT 1");
+    $cek->execute([$penerima_id]);
+    if (!$cek->fetch(PDO::FETCH_ASSOC)) {
+        echo json_encode(["status" => "gagal", "pesan" => "Penerima tidak ditemukan."]);
+        exit;
+    }
 
-// Upload foto (opsional, maks 2MB)
-if (isset($_FILES['gambar']) && $_FILES['gambar']['error'] === UPLOAD_ERR_OK) {
-    if ($_FILES['gambar']['size'] > 2 * 1024 * 1024) {
-        echo json_encode(["status" => "gagal", "pesan" => "Foto maksimal 2MB."]);
-        exit;
+    // Upload foto (opsional, maks 2MB)
+    if (isset($_FILES['gambar']) && $_FILES['gambar']['error'] === UPLOAD_ERR_OK) {
+        if ($_FILES['gambar']['size'] > 2 * 1024 * 1024) {
+            echo json_encode(["status" => "gagal", "pesan" => "Foto maksimal 2MB."]);
+            exit;
+        }
+        $upload_dir = __DIR__ . '/uploads/chat/';
+        if (!is_dir($upload_dir) && !mkdir($upload_dir, 0777, true)) {
+            echo json_encode(["status" => "gagal", "pesan" => "Gagal menyiapkan folder upload."]);
+            exit;
+        }
+        $file_ext = strtolower(pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION));
+        if (!in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+            echo json_encode(["status" => "gagal", "pesan" => "Format foto harus JPG/PNG/GIF/WEBP."]);
+            exit;
+        }
+        $file_name = time() . '_' . bin2hex(random_bytes(4)) . '.' . $file_ext;
+        if (!move_uploaded_file($_FILES['gambar']['tmp_name'], $upload_dir . $file_name)) {
+            echo json_encode(["status" => "gagal", "pesan" => "Gagal menyimpan foto."]);
+            exit;
+        }
+        $gambar_path = 'uploads/chat/' . $file_name;
     }
-    $upload_dir = __DIR__ . '/uploads/chat/';
-    if (!is_dir($upload_dir) && !mkdir($upload_dir, 0777, true)) {
-        echo json_encode(["status" => "gagal", "pesan" => "Gagal menyiapkan folder upload."]);
-        exit;
-    }
-    $file_ext = strtolower(pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION));
-    if (!in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
-        echo json_encode(["status" => "gagal", "pesan" => "Format foto harus JPG/PNG/GIF/WEBP."]);
-        exit;
-    }
-    $file_name = time() . '_' . bin2hex(random_bytes(4)) . '.' . $file_ext;
-    if (!move_uploaded_file($_FILES['gambar']['tmp_name'], $upload_dir . $file_name)) {
-        echo json_encode(["status" => "gagal", "pesan" => "Gagal menyimpan foto."]);
-        exit;
-    }
-    $gambar_path = 'uploads/chat/' . $file_name;
-}
 
-$stmt = $conn->prepare("INSERT INTO messages (pengirim_id, penerima_id, isi_pesan, gambar) VALUES (?, ?, ?, ?)");
-if (!$stmt) {
-    echo json_encode(["status" => "gagal", "pesan" => "Error database."]);
-    exit;
+    $stmt = $conn->prepare("INSERT INTO messages (pengirim_id, penerima_id, isi_pesan, gambar) VALUES (?, ?, ?, ?)");
+    if ($stmt->execute([$myId, $penerima_id, $isi_pesan, $gambar_path])) {
+        echo json_encode(["status" => "sukses"]);
+    } else {
+        echo json_encode(["status" => "gagal", "pesan" => "Gagal menyimpan pesan ke database."]);
+    }
+} catch (PDOException $e) {
+    echo json_encode(["status" => "gagal", "pesan" => "Error database: " . $e->getMessage()]);
 }
-$stmt->bind_param("iiss", $myId, $penerima_id, $isi_pesan, $gambar_path);
-echo $stmt->execute()
-    ? json_encode(["status" => "sukses"])
-    : json_encode(["status" => "gagal", "pesan" => "Gagal menyimpan pesan."]);
-$stmt->close();
+?>
