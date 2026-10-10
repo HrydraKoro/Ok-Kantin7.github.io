@@ -1,6 +1,5 @@
 <?php
 session_start();
-
 require_once __DIR__ . '/koneksi.php';
 
 if (isset($_SESSION['userid'])) {
@@ -11,49 +10,45 @@ if (isset($_SESSION['userid'])) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if ($username === '' || $password === '') {
         $error = "Username atau password salah!";
-    } elseif (!isset($conn) || $conn->connect_error) {
+    } elseif (!isset($conn)) {
         $error = "Koneksi database gagal!";
     } else {
+        try {
+            $stmt = $conn->prepare("SELECT userid, nama_lengkap, username, password, email, role FROM users WHERE username = ? OR email = ? LIMIT 1");
+            $stmt->execute([$username, $username]);
+            $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $stmt = $conn->prepare("SELECT userid, nama_lengkap, username, password, email, role FROM users WHERE username = ? OR email = ? LIMIT 1");
-        $stmt->bind_param("ss", $username, $username);
-        $stmt->execute();
-        $query = $stmt->get_result();
+            if ($data) {
+                $passOk = password_verify($password, (string)$data['password']) || hash_equals((string)$data['password'], (string)$password);
 
-        if ($query->num_rows > 0) {
-            $data = $query->fetch_assoc();
+                if ($passOk) {
+                    $_SESSION['UserID'] = $data['userid'];
+                    $_SESSION['Username'] = $data['username'];
+                    $_SESSION['Level'] = $data['role'];
 
-            $passOk = password_verify($password, (string)$data['password'])
-                || hash_equals((string)$data['password'], (string)$password);
+                    $_SESSION['userid'] = $data['userid'];
+                    $_SESSION['nama'] = $data['nama_lengkap'];
+                    $_SESSION['nama_lengkap'] = $data['nama_lengkap'];
+                    $_SESSION['username'] = $data['username'];
+                    $_SESSION['email'] = $data['email'];
+                    $_SESSION['role'] = $data['role'];
 
-            if ($passOk) {
-                // Kunci session versi lama (biar kode lain tetap jalan) + versi baru yang dipakai profile.php
-                $_SESSION['UserID'] = $data['userid'];
-                $_SESSION['Username'] = $data['username'];
-                $_SESSION['Level'] = $data['role'];
-
-                $_SESSION['userid'] = $data['userid'];
-                $_SESSION['nama'] = $data['nama_lengkap'];
-                $_SESSION['nama_lengkap'] = $data['nama_lengkap'];
-                $_SESSION['username'] = $data['username'];
-                $_SESSION['email'] = $data['email'];
-                $_SESSION['role'] = $data['role'];
-
-                header("Location: Home.php");
-                exit;
+                    header("Location: Home.php");
+                    exit;
+                } else {
+                    $error = "Username atau password salah!";
+                }
             } else {
                 $error = "Username atau password salah!";
             }
-        } else {
-            $error = "Username atau password salah!";
+        } catch (PDOException $e) {
+            $error = "Terjadi kesalahan saat memeriksa database.";
         }
-        $stmt->close();
     }
 }
 ?>

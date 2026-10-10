@@ -10,13 +10,13 @@ $userid = (int)$_SESSION['userid'];
 $msg = '';
 $err = '';
 
-$stmt = $conn->prepare("SELECT nama_lengkap, username, email, no_hp, alamat, foto_profil FROM users WHERE userid = ? LIMIT 1");
-$stmt->bind_param("i", $userid);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
-$stmt->close();
-
-
+try {
+    $stmt = $conn->prepare("SELECT nama_lengkap, username, email, no_hp, alamat, foto_profil FROM users WHERE userid = ? LIMIT 1");
+    $stmt->execute([$userid]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $user = null;
+}
 
 if (!$user) {
     header("Location: logout.php");
@@ -38,46 +38,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($passBaru !== '' && strlen($passBaru) < 4) {
         $err = 'Password baru minimal 4 karakter (kosongkan jika tidak diubah).';
     } else {
-        // Email tidak boleh dipakai akun lain
-        $cek = $conn->prepare("SELECT userid FROM users WHERE email = ? AND userid <> ? LIMIT 1");
-        $cek->bind_param("si", $email, $userid);
-        $cek->execute();
-        $cek->store_result();
-        if ($cek->num_rows > 0) {
-            $err = 'Email sudah dipakai akun lain.';
-        } else {
-            // Upload foto (opsional)
-            if (isset($_FILES['avatar_file']) && $_FILES['avatar_file']['error'] === UPLOAD_ERR_OK) {
-                $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
-                $ext = strtolower(pathinfo($_FILES['avatar_file']['name'], PATHINFO_EXTENSION));
-                if (!isset($allowed[$ext])) {
-                    $err = 'Foto harus JPG, PNG, atau WEBP.';
-                } elseif ($_FILES['avatar_file']['size'] > 2 * 1024 * 1024) {
-                    $err = 'Ukuran foto maksimal 2MB.';
-                } else {
-                    $upload_dir = __DIR__ . '/uploads/';
-                    if (!is_dir($upload_dir)) {
-                        mkdir($upload_dir, 0777, true);
-                    }
-                    $file_name = 'profil_' . $userid . '_' . time() . '.' . $ext;
-                    if (move_uploaded_file($_FILES['avatar_file']['tmp_name'], $upload_dir . $file_name)) {
-                        $fotoBaru = 'uploads/' . $file_name;
+        try {
+            // Email tidak boleh dipakai akun lain
+            $cek = $conn->prepare("SELECT userid FROM users WHERE email = ? AND userid <> ? LIMIT 1");
+            $cek->execute([$email, $userid]);
+            
+            if ($cek->fetch(PDO::FETCH_ASSOC)) {
+                $err = 'Email sudah dipakai akun lain.';
+            } else {
+                // Upload foto (opsional)
+                if (isset($_FILES['avatar_file']) && $_FILES['avatar_file']['error'] === UPLOAD_ERR_OK) {
+                    $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+                    $ext = strtolower(pathinfo($_FILES['avatar_file']['name'], PATHINFO_EXTENSION));
+                    if (!isset($allowed[$ext])) {
+                        $err = 'Foto harus JPG, PNG, atau WEBP.';
+                    } elseif ($_FILES['avatar_file']['size'] > 2 * 1024 * 1024) {
+                        $err = 'Ukuran foto maksimal 2MB.';
                     } else {
-                        $err = 'Gagal mengunggah foto.';
+                        $upload_dir = __DIR__ . '/uploads/';
+                        if (!is_dir($upload_dir)) {
+                            mkdir($upload_dir, 0777, true);
+                        }
+                        $file_name = 'profil_' . $userid . '_' . time() . '.' . $ext;
+                        if (move_uploaded_file($_FILES['avatar_file']['tmp_name'], $upload_dir . $file_name)) {
+                            $fotoBaru = 'uploads/' . $file_name;
+                        } else {
+                            $err = 'Gagal mengunggah foto.';
+                        }
                     }
                 }
-            }
 
-            if ($err === '') {
-                if ($passBaru !== '') {
-                    $hash = password_hash($passBaru, PASSWORD_DEFAULT);
-                    $up = $conn->prepare("UPDATE users SET nama_lengkap = ?, email = ?, no_hp = ?, alamat = ?, foto_profil = ?, password = ? WHERE userid = ?");
-                    $up->bind_param("ssssssi", $nama, $email, $no_hp, $alamat, $fotoBaru, $hash, $userid);
-                } else {
-                    $up = $conn->prepare("UPDATE users SET nama_lengkap = ?, email = ?, no_hp = ?, alamat = ?, foto_profil = ? WHERE userid = ?");
-                    $up->bind_param("sssssi", $nama, $email, $no_hp, $alamat, $fotoBaru, $userid);
-                }
-                if ($up->execute()) {
+                if ($err === '') {
+                    if ($passBaru !== '') {
+                        $hash = password_hash($passBaru, PASSWORD_DEFAULT);
+                        $up = $conn->prepare("UPDATE users SET nama_lengkap = ?, email = ?, no_hp = ?, alamat = ?, foto_profil = ?, password = ? WHERE userid = ?");
+                        $up->execute([$nama, $email, $no_hp, $alamat, $fotoBaru, $hash, $userid]);
+                    } else {
+                        $up = $conn->prepare("UPDATE users SET nama_lengkap = ?, email = ?, no_hp = ?, alamat = ?, foto_profil = ? WHERE userid = ?");
+                        $up->execute([$nama, $email, $no_hp, $alamat, $fotoBaru, $userid]);
+                    }
+                    
                     $msg = 'Profile berhasil diperbarui!';
                     $user['nama_lengkap'] = $nama;
                     $user['email'] = $email;
@@ -87,13 +87,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['nama'] = $nama;
                     $_SESSION['nama_lengkap'] = $nama;
                     $_SESSION['email'] = $email;
-                } else {
-                    $err = 'Gagal menyimpan: ' . $conn->error;
                 }
-                $up->close();
             }
+        } catch (PDOException $e) {
+            $err = 'Gagal menyimpan: terjadi kesalahan database.';
         }
-        $cek->close();
     }
 }
 

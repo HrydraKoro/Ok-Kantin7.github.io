@@ -2,26 +2,23 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
-// Wajib login: kalau belum ada sesi, kirim ke Login.php
 if (!isset($_SESSION['userid']) || $_SESSION['userid'] === '') {
     header("Location: Login.php");
     exit;
 }
 $userid = (int)$_SESSION['userid'];
 
-// --- Ambil data terbaru langsung dari database ---
 $user = null;
-if (isset($conn) && !$conn->connect_error) {
-    $stmt = $conn->prepare("SELECT nama_lengkap, username, email, no_hp, alamat, foto_profil, role, tanggal_daftar FROM users WHERE userid = ? LIMIT 1");
-    if ($stmt) {
-        $stmt->bind_param("i", $userid);
-        $stmt->execute();
-        $user = $stmt->get_result()->fetch_assoc() ?: null;
-        $stmt->close();
+if (isset($conn)) {
+    try {
+        $stmt = $conn->prepare("SELECT nama_lengkap, username, email, no_hp, alamat, foto_profil, role, tanggal_daftar FROM users WHERE userid = ? LIMIT 1");
+        $stmt->execute([$userid]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } catch (PDOException $e) {
+        $user = null;
     }
 }
 
-// Fallback ke session kalau baris tidak ketemu di database
 $nama     = $user['nama_lengkap'] ?? $_SESSION['nama'] ?? $_SESSION['nama_lengkap'] ?? $_SESSION['username'] ?? 'Pengguna';
 $username = $user['username']     ?? $_SESSION['username'] ?? '-';
 $email    = $user['email']        ?? $_SESSION['email'] ?? '-';
@@ -32,7 +29,6 @@ $foto     = $user['foto_profil']  ?? '';
 $daftar   = $user['tanggal_daftar'] ?? null;
 $bergabung = $daftar ? date('d M Y', strtotime($daftar)) : '-';
 
-// Segarkan session supaya halaman lain ikut terbaru
 $_SESSION['nama'] = $nama;
 $_SESSION['nama_lengkap'] = $nama;
 $_SESSION['username'] = $username;
@@ -42,14 +38,16 @@ $_SESSION['role'] = $role;
 $e = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
 $inisial = strtoupper(substr($nama, 0, 1));
 
-// Jumlah pesan belum dibaca (untuk badge ikon chat)
 $unread = 0;
-$uq = $conn->prepare("SELECT COUNT(*) AS c FROM messages WHERE penerima_id = ? AND dibaca = 0");
-if ($uq) {
-    $uq->bind_param("i", $userid);
-    $uq->execute();
-    $unread = (int)$uq->get_result()->fetch_assoc()['c'];
-    $uq->close();
+if (isset($conn)) {
+    try {
+        $uq = $conn->prepare("SELECT COUNT(*) AS c FROM messages WHERE penerima_id = ? AND dibaca = 0");
+        $uq->execute([$userid]);
+        $row = $uq->fetch(PDO::FETCH_ASSOC);
+        $unread = $row ? (int)$row['c'] : 0;
+    } catch (PDOException $e) {
+        $unread = 0;
+    }
 }
 ?>
 <!DOCTYPE html>

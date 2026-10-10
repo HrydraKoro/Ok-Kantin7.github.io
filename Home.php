@@ -11,29 +11,30 @@ $sql = "SELECT products.*, categories.nama_kategori, stores.nama_toko
         LEFT JOIN categories ON products.categoryid = categories.categoryid
         LEFT JOIN stores ON products.storeid = stores.storeid
         WHERE products.status = 'aktif'";
+
+// Di PDO, kita hanya butuh array untuk parameter
 $param = [];
-$types = '';
+
 if ($kat_filter !== '') {
     $sql .= " AND categories.nama_kategori = ?";
     $param[] = $kat_filter;
-    $types .= 's';
 }
 if ($pencarian !== '') {
     $sql .= " AND (products.nama_produk LIKE ? OR stores.nama_toko LIKE ?)";
     $like = "%$pencarian%";
     $param[] = $like;
     $param[] = $like;
-    $types .= 'ss';
 }
 $sql .= " ORDER BY products.productid DESC";
 
 $products = [];
 $stmt = $conn->prepare($sql);
 if ($stmt) {
-    if (!empty($param)) $stmt->bind_param($types, ...$param);
-    $stmt->execute();
-    $hasil = $stmt->get_result();
-    while ($row = $hasil->fetch_assoc()) {
+    // PDO: Eksekusi parameter langsung ke dalam fungsi execute()
+    $stmt->execute($param);
+    
+    // PDO: Langsung fetch tanpa get_result()
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $foto = $row['foto_produk'] ?? '';
         $products[] = [
              'id'     => (int)$row['productid'],
@@ -47,7 +48,6 @@ if ($stmt) {
              'sold'   => 0
         ];
     }
-    $stmt->close();
 }
 
 // Kategori + hitungan produk aktif (untuk pil filter etalase)
@@ -55,7 +55,11 @@ $kats = [];
 $totalSemua = 0;
 $qk = $conn->query("SELECT c.categoryid, c.nama_kategori, COUNT(p.productid) AS jml FROM categories c LEFT JOIN products p ON p.categoryid = c.categoryid AND p.status = 'aktif' GROUP BY c.categoryid ORDER BY jml DESC, c.nama_kategori");
 if ($qk) {
-    while ($r = $qk->fetch_assoc()) { $kats[] = $r; $totalSemua += (int)$r['jml']; }
+    // PDO: pakai fetch(PDO::FETCH_ASSOC)
+    while ($r = $qk->fetch(PDO::FETCH_ASSOC)) { 
+        $kats[] = $r; 
+        $totalSemua += (int)$r['jml']; 
+    }
 }
 
 // Badge angka: pesanan menunggu bayar milik user (kalau sudah login)
@@ -64,8 +68,12 @@ $uid = $_SESSION['userid'] ?? $_SESSION['UserID'] ?? null;
 if ($uid !== null) {
     $uid = (int)$uid;
     $q_notif = $conn->query("SELECT COUNT(*) AS jml FROM orders WHERE userid = $uid AND status = 'menunggu_pembayaran'");
-    if ($q_notif) $jml_notif = (int)$q_notif->fetch_assoc()['jml'];
+    if ($q_notif) {
+        $rowNotif = $q_notif->fetch(PDO::FETCH_ASSOC);
+        $jml_notif = $rowNotif ? (int)$rowNotif['jml'] : 0;
+    }
 }
+
 // Foto + nama untuk navbar (kalau sudah login)
 $navFoto = '';
 $navNama = '';
@@ -74,13 +82,14 @@ if ($navUid !== null) {
     $navUid = (int)$navUid;
     $nu = $conn->prepare("SELECT foto_profil, nama_lengkap FROM users WHERE userid = ? LIMIT 1");
     if ($nu) {
-        $nu->bind_param("i", $navUid);
-        $nu->execute();
-        if ($rnu = $nu->get_result()->fetch_assoc()) {
+        // PDO: execute dengan array
+        $nu->execute([$navUid]);
+        
+        // PDO: fetch langsung
+        if ($rnu = $nu->fetch(PDO::FETCH_ASSOC)) {
             $navFoto = $rnu['foto_profil'] ?? '';
             $navNama = $rnu['nama_lengkap'] ?? '';
         }
-        $nu->close();
     }
 }
 ?>

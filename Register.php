@@ -21,25 +21,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strlen($password) < 4) {
         $error = 'Password minimal 4 karakter.';
     } else {
-        $cek = $conn->prepare("SELECT userid FROM users WHERE username = ? OR email = ? LIMIT 1");
-        $cek->bind_param("ss", $username, $email);
-        $cek->execute();
-        $cek->store_result();
-        if ($cek->num_rows > 0) {
-            $error = 'Username atau email sudah dipakai.';
-        } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-            $role = 'pembeli';
-            $ins = $conn->prepare("INSERT INTO users (nama_lengkap, username, password, email, role) VALUES (?, ?, ?, ?, ?)");
-            $ins->bind_param("sssss", $nama, $username, $hash, $email, $role);
-            if ($ins->execute()) {
-                header("Location: Login.php?daftar=sukses");
-                exit;
+        try {
+            $cek = $conn->prepare("SELECT userid FROM users WHERE username = ? OR email = ? LIMIT 1");
+            $cek->execute([$username, $email]);
+            
+            if ($cek->fetch(PDO::FETCH_ASSOC)) {
+                $error = 'Username atau email sudah dipakai.';
+            } else {
+                $hash = password_hash($password, PASSWORD_DEFAULT);
+                $role = 'pembeli';
+                
+                $ins = $conn->prepare("INSERT INTO users (nama_lengkap, username, password, email, role) VALUES (?, ?, ?, ?, ?)");
+                if ($ins->execute([$nama, $username, $hash, $email, $role])) {
+                    header("Location: Login.php?daftar=sukses");
+                    exit;
+                } else {
+                    $error = 'Pendaftaran gagal, coba lagi.';
+                }
             }
-            $error = 'Pendaftaran gagal, coba lagi.';
-            $ins->close();
+        } catch (PDOException $e) {
+            $error = 'Terjadi kesalahan sistem, silakan coba lagi.';
         }
-        $cek->close();
     }
 }
 ?>
