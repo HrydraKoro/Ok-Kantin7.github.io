@@ -1,6 +1,6 @@
 <?php
 $host     = getenv('DB_HOST') ?: 'db.wjhvhcqcbpiwmacihnyt.supabase.co';
-$port     = getenv('DB_PORT') ?: '5432';
+$port     = getenv('DB_PORT') ?: '6543';
 $dbname   = getenv('DB_NAME') ?: 'postgres';
 $user     = getenv('DB_USER') ?: 'postgres';
 $password = getenv('DB_PASS') ?: '';
