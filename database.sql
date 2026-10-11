@@ -1,3 +1,7 @@
+-- Membuat database (jika belum ada) dan langsung menggunakannya
+CREATE DATABASE IF NOT EXISTS `skajumart`;
+USE `skajumart`;
+
 -- Struktur dari tabel categories
 CREATE TABLE categories (
   categoryid int(11) NOT NULL,
