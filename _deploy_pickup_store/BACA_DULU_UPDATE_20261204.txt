@@ -1,0 +1,59 @@
+OK-KANTIN7 - UPDATE NAMA PEMESAN, CATATAN, & PEMBAYARAN PER TOKO
+Build: 2026-12-04-pickup-note-store-payment
+====================================================================
+
+ISI PAKET (upload ke folder httpdocs, timpa file lama):
+  1. order_fields.php              (BARU - wajib, jangan dilewat)
+  2. order_store_payments.php      (BARU - wajib, jangan dilewat)
+  3. mulaiberjalan.php             (form checkout + nama pemesan + catatan)
+  4. detailpenjualan.php           (catatan, verifikasi pembeli, pembayaran per toko)
+  5. dashboard_helper.php          (kartu pesanan di dashboard)
+  6. version.php                   (penanda build)
+  7. install_order_fields_9f3c2a71.php (migrasi database, opsional)
+
+CARA PASANG:
+  A. Lewat Plesk File Manager, buka httpdocs.
+  B. Upload ketujuh file di atas (atau upload ZIP lalu Extract di httpdocs).
+  C. Buka di browser:
+     https://kantin7.my.id/install_order_fields_9f3c2a71.php?key=ok7_pickup_2026_9f3c2a71d4b8e605
+     Pastikan muncul "BERHASIL".
+  D. HAPUS file installer setelah selesai.
+  E. Cek https://kantin7.my.id/version.php
+     Harus menampilkan: OK-KANTIN7 build 2026-12-04-pickup-note-store-payment
+
+FITUR BARU:
+  1. Checkout: pembeli mengisi "Nama Pemesan" (boleh nama teman) dan
+     "Catatan untuk Penjual".
+  2. Detail pesanan pembeli: nama, catatan, dan kode pengambilan 6 digit.
+  3. Detail pesanan penjual/admin: panel "Akun pembeli" + kode untuk
+     dicocokkan saat serah terima.
+  4. Pembayaran per toko:
+     - Pesanan multi-toko menampilkan panel "Pembayaran per Toko".
+     - Setiap penjual hanya mengonfirmasi pembayaran untuk tokonya sendiri.
+     - Pembeli melihat toko mana yang sudah lunas di halaman detail.
+     - Setelah SEMUA toko mengonfirmasi, status pesanan otomatis menjadi
+       "Diproses" dan kode pengambilan muncul.
+     - Admin tetap bisa mengubah status global; tombol "Sudah Dibayar"
+       milik admin akan menandai semua toko lunas.
+
+TES CEPAT:
+  1. Login sebagai pembeli, masukkan 2 produk dari toko berbeda ke keranjang.
+  2. Checkout dengan nama pemesan dan catatan.
+  3. Login sebagai penjual toko pertama: buka detail pesanan, panel
+     "Pembayaran per Toko" hanya menampilkan tombol untuk tokonya.
+  4. Konfirmasi pembayaran; status pesanan masih menunggu toko lain.
+  5. Login sebagai penjual toko kedua: konfirmasi pembayaran.
+  6. Status pesanan otomatis menjadi "Diproses"; kode pengambilan muncul.
+  7. Buka dashboard penjual: nama pemesan dan catatan tampil di kartu.
+
+CATATAN PENTING:
+  - order_fields.php dan order_store_payments.php otomatis menyiapkan
+    kolom/tabel database saat halaman pertama dibuka.
+  - Installer hanya memastikan migrasi berjalan dan menampilkan hasilnya.
+  - Paket ini TIDAK berisi .env dan tidak mengubah pengaturan server.
+  - Cadangan situs: OK-Kantin7.zip (jangan diekstrak ulang setelah update ini).
+  - Jika ada error, kirim isi pesan error installer ke pengembang.
+
+FITUR YANG TIDAK BERUBAH:
+  - Chat, login, register, reset password, Web Push, dan kode pengambilan tetap jalan.
+  - Tampilan tetap responsif untuk HP.

@@ -1,0 +1,52 @@
+/* Tombol kembali mengambang (dipakai di Home, landing, dan banned). */
+.kembali-fab {
+    position: fixed;
+    left: 16px;
+    bottom: 18px;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 95;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px 11px 13px;
+    border: 1px solid rgba(255, 215, 0, .38);
+    border-radius: 999px;
+    background: #800020;
+    color: #ffd700;
+    font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    text-decoration: none;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .2);
+    transition: transform .15s, box-shadow .15s, background .15s;
+}
+
+.kembali-fab:hover {
+    transform: translateY(-2px);
+    background: #5c0017;
+    box-shadow: 0 14px 30px rgba(128, 0, 32, .28);
+}
+
+.kembali-fab:focus-visible {
+    outline: 3px solid rgba(255, 215, 0, .65);
+    outline-offset: 3px;
+}
+
+.kembali-fab svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 420px) {
+    .kembali-fab {
+        left: 12px;
+        bottom: 14px;
+        left: max(12px, env(safe-area-inset-left));
+        bottom: max(14px, env(safe-area-inset-bottom));
+        padding: 10px 14px 10px 11px;
+        font-size: 12.5px;
+    }
+}

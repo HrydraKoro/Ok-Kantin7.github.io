@@ -1,0 +1,40 @@
+OK-KANTIN7 - UPDATE NAMA PEMESAN, CATATAN, & VERIFIKASI PENGAMBILAN
+Build: 2026-12-04-pickup-note
+====================================================================
+
+ISI PAKET (upload ke folder httpdocs, timpa file lama):
+  1. order_fields.php        (BARU - wajib, jangan dilewat)
+  2. mulaiberjalan.php       (form checkout + nama pemesan + catatan)
+  3. detailpenjualan.php     (tampilan catatan + verifikasi akun pembeli)
+  4. dashboard_helper.php    (kartu pesanan di dashboard)
+  5. version.php             (penanda build)
+  6. install_order_fields_9f3c2a71.php (migrasi database, opsional)
+
+CARA PASANG:
+  A. Lewat Plesk File Manager, buka httpdocs.
+  B. Upload keenam file di atas (atau upload ZIP lalu Extract di httpdocs).
+  C. Buka di browser:
+     https://kantin7.my.id/install_order_fields_9f3c2a71.php?key=ok7_pickup_2026_9f3c2a71d4b8e605
+     Pastikan muncul "BERHASIL".
+  D. HAPUS file installer setelah selesai.
+  E. Cek https://kantin7.my.id/version.php
+     Harus menampilkan: OK-KANTIN7 build 2026-12-04-pickup-note
+
+TES CEPAT:
+  1. Login sebagai pembeli, masukkan produk ke keranjang.
+  2. Di checkout, isi "Nama Pemesan" (boleh nama teman) dan "Catatan untuk Penjual".
+  3. Selesaikan pesanan, buka detail pesanan: nama, catatan, dan kode 6 digit tampil.
+  4. Login sebagai penjual/admin, buka detail pesanan yang sama:
+     panel "Akun pembeli" + kode pengambilan tampil untuk dicocokkan.
+  5. Buka dashboard penjual: nama pemesan dan catatan tampil di kartu pesanan.
+
+CATATAN PENTING:
+  - order_fields.php otomatis menambah kolom database saat halaman pertama dibuka.
+    Installer hanya memastikan migrasi berjalan dan menampilkan hasilnya.
+  - Paket ini TIDAK berisi .env dan tidak mengubah pengaturan server.
+  - Cadangan situs: OK-Kantin7.zip (jangan diekstrak ulang setelah update ini).
+  - Jika ada error, kirim isi pesan error installer ke pengembang.
+
+FITUR YANG TIDAK BERUBAH:
+  - Chat, login, register, reset password, Web Push, dan kode pengambilan tetap jalan.
+  - Tampilan tetap responsif untuk HP.

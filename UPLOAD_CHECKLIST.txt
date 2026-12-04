@@ -1,0 +1,59 @@
+﻿=== SKAJUMART1 HOSTING CHECKLIST ===
+Total files/folders: 101
+
+✅ PHP FILES (Core)
+- admin.php
+- About.php
+- alamat.php
+- bantuan.php
+- chat.php
+- chat_admin.php
+- dashboard.php
+- detailpenjualan.php
+- detailproduk.php
+- dokumentasi.php
+- edit_produk.php
+- editprofile.php
+- favorit.php
+- footer.php
+- header.php
+- Home.php
+- keamanan.php
+- kirimpesan.php
+- koneksi.php
+- landing.php
+- Login.php
+- logout.php
+- mulaiberjalan.php
+- notif_chat.php
+- pesanan_saya.php
+- preview.php
+- produk_saya.php
+- profile.php
+- Register.php
+- upload.php
+- dan lainnya...
+
+✅ FOLDERS
+- assets/ (Tailwind CSS, images)
+- docs/ (DATABASE.md, PERSIAPAN.md, PANDUAN_PRESENTASI.md)
+- tools/ (.htaccess, security_smoke_test.php, migrate_security.php)
+- uploads/ (.htaccess, chat/, produk/, verifikasi/)
+- Foto kelompok/ (Ahmad, Farid, Risya)
+
+✅ CONFIGURATION
+- .htaccess (security rules)
+- .env.example (siap di-rename .env)
+
+✅ CONFIG FILES
+- composer.json
+- package.json
+- tailwind.config.cjs
+
+❌ TIDAK DICOPY (Safe)
+- .git/ (version control, tidak perlu di hosting)
+- .env (original, buat baru di server)
+- node_modules/ (jalankan npm install di hosting)
+- vendor/ (jalankan composer install di hosting)
+
+SIAP UPLOAD KE HOSTING ✅

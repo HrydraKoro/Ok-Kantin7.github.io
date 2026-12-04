@@ -1,0 +1,58 @@
+OK-KANTIN7 - PASANG NOTIFIKASI WEB PUSH
+Build: 2026-12-02-web-push
+Tanggal: 2 Desember 2026
+
+FILE YANG SIAP
+1. install_webpush_62fc948a.php   (97 KB)  -> cara utama (upload 1 file)
+2. webpush_update_62fc948a.zip    (44 KB)  -> cadangan (upload manual 13 file)
+
+LANGKAH PASANG (Plesk)
+1. Login Plesk > Files > httpdocs.
+2. Upload install_webpush_62fc948a.php ke httpdocs (sejajar dengan Login.php).
+3. Buka di browser:
+   https://kantin7.my.id/install_webpush_62fc948a.php?key=62fc948a43adc1f63edc7af350fa0e8b
+4. Klik tombol "Pasang sekarang".
+   Yang harus muncul:
+   - SEMUA FILE TERPASANG (13 file OK)
+   - Database: OK
+   - Kunci VAPID: OK
+5. Klik "Hapus installer ini" (atau hapus manual lewat File Manager Plesk).
+6. Cek https://kantin7.my.id/version.php
+   Harus tampil: OK-KANTIN7 build 2026-12-02-web-push
+
+CARA PENJUAL MENGAKTIFKAN NOTIFIKASI
+1. Buka https://kantin7.my.id/dashboard.php di Chrome (HP atau laptop).
+2. Klik ikon lonceng di kanan atas, atau banner "Aktifkan notifikasi pesanan".
+3. Pilih "Izinkan" saat Chrome meminta izin.
+4. Akan muncul notifikasi uji "Notifikasi aktif".
+5. Ulangi di setiap perangkat (HP dan laptop). Notifikasi berlaku per perangkat.
+6. Di halaman chat juga ada tombol lonceng untuk notifikasi pesan baru.
+
+YANG AKAN DITERIMA PENJUAL
+- Pesanan baru: judul "Pesanan baru masuk", isi nomor pesanan + jumlah item +
+  total + nama pembeli. Klik notifikasi membuka detail pesanan.
+- Chat baru: judul "Pesan baru dari <nama>", isi potongan pesan. Klik membuka chat.
+- Notifikasi tetap masuk walau tab website sudah ditutup, selama Chrome berjalan.
+
+CATATAN PENTING
+- Wajib HTTPS. Situs live sudah HTTPS.
+- Kalau pernah menekan "Blokir": buka ikon gembok di address bar > Notifikasi >
+  Izinkan > muat ulang halaman.
+- Izin notifikasi tidak bisa diminta otomatis; harus lewat klik tombol (aturan Chrome).
+- Notifikasi tidak muncul kalau Chrome dimatikan paksa atau mode hemat daya ekstrem.
+- Uji cepat: kirim pesan chat ke akun penjual, atau buat pesanan dari akun pembeli.
+
+ROLLBACK
+- File lama otomatis dibackup ke folder sementara server (/tmp). Path lengkap
+  tampil di halaman installer setelah pemasangan.
+- Cadangan kedua: upload ulang isi webpush_update_62fc948a.zip lewat File Manager.
+
+KEAMANAN
+- Installer memakai kunci acak 32 karakter. Setelah selesai WAJIB dihapus.
+- File .env tidak pernah disertakan dalam paket ini.
+- Endpoint push dibatasi hanya ke layanan resmi (FCM, Mozilla, Apple, Windows).
+
+JANGAN LUPA
+- Hapus juga installer password strength lama:
+  https://kantin7.my.id/install_password_strength_4ab03edad6.php?key=4ab03edad63d422b470f7e75dfdb1055&hapus=1
+  (kalau file itu masih ada di server).
